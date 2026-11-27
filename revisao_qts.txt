@@ -1,0 +1,128 @@
+No terminal, execute um comando por vez:
+git init
+git add .
+git commit -m "chore: estrutura inicial do projeto"
+Primeiro ciclo TDD — Regras básicas
+Agora você vai criar a função que calcula o preço do estacionamento
+Etapa 1
+def test_horas_zero():
+    assert calcular_tarifa_estacionamento(0) == 0.0
+uv run pytest -v
+print
+git add .
+git commit -m "test: adiciona testes iniciais para regras base de permanencia (red)"
+app/estacionamento/tarifacao.py
+def calcular_tarifa_estacionamento(horas: int, perfil_usuario: str = "visitante") -> float:
+
+    if horas <= 0:
+        return 0.0
+
+    elif horas <= 6:
+        return horas * 6.00
+
+    else:
+        return (horas * 4.52) + 8.00
+uv run pytest -v
+print
+git add .
+git commit -m "feat: implementa calculo basico de tarifa de estacionamento (green)"
+Etapa 3
+LIMITE_HORAS_CURTA = 6
+VALOR_HORA_CURTA = 6.00
+VALOR_HORA_LONGA = 4.52
+TAXA_CONSERVACAO = 8.00
+
+
+def calcular_tarifa_estacionamento(horas: int, perfil_usuario: str = "visitante") -> float:
+
+    if horas <= 0:
+        valor = 0.0
+
+    elif horas <= LIMITE_HORAS_CURTA:
+        valor = horas * VALOR_HORA_CURTA
+
+    else:
+        valor = (horas * VALOR_HORA_LONGA) + TAXA_CONSERVACAO
+
+    return round(valor, 4)
+uv run pytest -v
+print
+git add .
+git commit -m "refactor: extrai constantes das faixas de permanencia (refactor)"
+def test_desconto_aluno():
+    assert calcular_tarifa_estacionamento(4, "aluno") == 11.52
+def test_desconto_professor():
+    assert calcular_tarifa_estacionamento(10, "professor") == 36.176
+uv run pytest -v
+print
+git add .
+git commit -m "test: adiciona testes para desconto por perfil e teto maximo (novo red)"
+app/estacionamento/tarifacao.py
+LIMITE_HORAS_CURTA = 6
+VALOR_HORA_CURTA = 6.00
+VALOR_HORA_LONGA = 4.52
+TAXA_CONSERVACAO = 8.00
+TETO_MAXIMO_DIARIA = 52.00
+
+
+def calcular_tarifa_estacionamento(horas: int, perfil_usuario: str = "visitante") -> float:
+
+    perfil_usuario = perfil_usuario.strip().lower()
+
+    if horas <= 0:
+        return 0.0
+
+    elif horas <= LIMITE_HORAS_CURTA:
+        valor = horas * VALOR_HORA_CURTA
+
+    else:
+        valor = (horas * VALOR_HORA_LONGA) + TAXA_CONSERVACAO
+
+    if perfil_usuario == "aluno":
+        valor *= 0.48
+
+    elif perfil_usuario == "professor":
+        valor *= 0.68
+
+    valor = min(valor, TETO_MAXIMO_DIARIA)
+
+    return round(valor, 4)
+uv run pytest -v
+print
+git add .
+git commit -m "feat: implementa desconto por perfil de usuario e teto maximo (novo green)"
+LIMITE_HORAS_CURTA = 6
+VALOR_HORA_CURTA = 6.00
+VALOR_HORA_LONGA = 4.52
+TAXA_CONSERVACAO = 8.00
+TETO_MAXIMO_DIARIA = 52.00
+
+FATORES_PERFIL = {
+    "visitante": 1.0,
+    "professor": 0.68,
+    "aluno": 0.48
+}
+
+
+def calcular_tarifa_estacionamento(horas: int, perfil_usuario: str = "visitante") -> float:
+
+    perfil_usuario = perfil_usuario.strip().lower()
+
+    if horas <= 0:
+        return 0.0
+
+    elif horas <= LIMITE_HORAS_CURTA:
+        valor = horas * VALOR_HORA_CURTA
+
+    else:
+        valor = (horas * VALOR_HORA_LONGA) + TAXA_CONSERVACAO
+
+    fator = FATORES_PERFIL.get(perfil_usuario, 1.0)
+
+    valor *= fator
+
+    valor = min(valor, TETO_MAXIMO_DIARIA)
+
+    return round(valor, 4)
+
+git log --oneline
